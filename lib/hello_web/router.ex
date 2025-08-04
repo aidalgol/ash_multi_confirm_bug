@@ -59,6 +59,12 @@ defmodule HelloWeb.Router do
     # Remove this if you do not use the confirmation strategy
     confirm_route Hello.Accounts.User, :confirm_new_user,
       auth_routes_prefix: "/auth",
+      as: :confirm_new_user,
+      overrides: [HelloWeb.AuthOverrides, AshAuthentication.Phoenix.Overrides.Default]
+
+    confirm_route Hello.Accounts.User, :confirm_email_change,
+      auth_routes_prefix: "/auth",
+      as: :confirm_email_change,
       overrides: [HelloWeb.AuthOverrides, AshAuthentication.Phoenix.Overrides.Default]
 
     # Remove this if you do not use the magic link strategy.

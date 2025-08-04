@@ -21,6 +21,16 @@ defmodule Hello.Accounts.User do
         auto_confirm_actions [:sign_in_with_magic_link, :reset_password_with_token]
         sender Hello.Accounts.User.Senders.SendNewUserConfirmationEmail
       end
+
+      confirmation :confirm_email_change do
+        monitor_fields [:email]
+        require_interaction? true
+        confirmed_at_field :email_change_confirmed_at
+        confirm_on_create? false
+        confirm_on_update? true
+        inhibit_updates? true
+        sender Hello.Accounts.User.Senders.SendEmailChangeConfirmationEmail
+      end
     end
 
     tokens do
@@ -82,6 +92,11 @@ defmodule Hello.Accounts.User do
                 strategy_name: :password, password_argument: :current_password}
 
       change {AshAuthentication.Strategy.Password.HashPasswordChange, strategy_name: :password}
+    end
+
+    update :change_email do
+      require_atomic? false
+      accept [:email]
     end
 
     read :sign_in_with_password do
@@ -252,6 +267,7 @@ defmodule Hello.Accounts.User do
     end
 
     attribute :confirmed_at, :utc_datetime_usec
+    attribute :email_change_confirmed_at, :utc_datetime_usec
   end
 
   identities do
